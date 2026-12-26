@@ -3,6 +3,14 @@
 <title>さきち大ぼうけん</title>
 <meta name="claude:search" content="A 3D side-scrolling platform game in Japanese starring Sakichi, a pug in a teal scarf, crossing a giant house: living room, kitchen and attic. Run, jump, snort-dash through cardboard boxes, stomp robot vacuums and dust bunnies, collect biscuits and tennis balls. Keyboard and touch controls, three stages and a boss.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4b56a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="さきち">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <style>
 :root{color-scheme:light;--teal:#0d4f56;--yolk:#ffc93c;--ink:#2b1a16}
@@ -43,6 +51,8 @@ h2{font-size:clamp(24px,4vw,32px)}#clear p,#pauseBox p{margin:10px 0 16px}
 @media(max-aspect-ratio:1/1){[data-mode=title] #title{width:auto;inset:0;justify-content:space-between;padding:max(24px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom))}#title h1{font-size:clamp(34px,11vw,60px);text-align:center}}
 @media(max-width:400px){#pad button{width:66px;height:66px}#pad [data-k=jump]{width:80px;height:80px}#pad div{gap:8px}}
 @media(max-height:480px){[data-mode=title] #title{justify-content:flex-start;gap:8px}#pauseBox{top:8%}}
+/* ホーム画面から起動したとき: ステータスバーの裏まで使う */
+@media(display-mode:standalone),(display-mode:fullscreen){html,body,#view{height:100vh}html{overscroll-behavior:none}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
@@ -51,7 +61,7 @@ h2{font-size:clamp(24px,4vw,32px)}#clear p,#pauseBox p{margin:10px 0 16px}
 <div id="loading" role="status">さきちを起こしています…</div>
 <main id="title"><h1>さきち大ぼうけん</h1><div><div id="stages"></div>
 <p style="margin-top:12px">パグのさきちが、巨大なおうちを大冒険。<br><span class="kb">移動: ← →　ジャンプ: スペース<br>ダッシュ: X か Shift</span><span class="tc">画面のボタンで操作します</span><br>ダッシュで段ボール箱をこわせます。</p></div></main>
-<div id="hud"><div id="hp" role="img"></div><div id="bis"></div><div id="bal" role="img" aria-label="見つけたボール"></div><div id="time"></div><span class="sp"></span><button id="snd" aria-pressed="true">音 オン</button><button id="pause">一時停止</button></div>
+<div id="hud"><div id="hp" role="img"></div><div id="bis"></div><div id="bal" role="img" aria-label="見つけたボール"></div><div id="time"></div><span class="sp"></span><button id="snd" aria-pressed="true">音 オン</button><button id="full" hidden>全画面</button><button id="pause">一時停止</button></div>
 <div id="toast" role="status"></div>
 <section id="pauseBox"><h2>ひとやすみ</h2><p>Esc か P でも再開できます。</p><div class="b"><button id="resume">つづける</button><button id="retry" class="q">最初から</button><button id="quit" class="q">タイトルへ</button></div></section>
 <section id="clear"><h2 id="ct"></h2><p id="cr"></p><div class="b"><button id="next">次のステージ</button><button id="again" class="q">もう一度</button><button id="home" class="q">タイトルへ</button></div></section>

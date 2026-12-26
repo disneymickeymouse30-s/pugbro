@@ -160,7 +160,12 @@ addEventListener('blur', () => { clearInput(); pause(true); }); document.addEven
 $('stages').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { b.blur(); play(+b.dataset.i); } });
 $('next').onclick = () => play(lv + 1); $('again').onclick = $('retry').onclick = () => play(lv); $('home').onclick = $('quit').onclick = title; $('resume').onclick = () => pause(false); $('pause').onclick = () => pause(true);
 $('snd').onclick = () => { A.start(); const on = A.toggle(); $('snd').textContent = on ? '音 オン' : '音 オフ'; $('snd').setAttribute('aria-pressed', on); $('snd').blur(); };
-function size() { const w = innerWidth, h = innerHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (S) camera(1, true); }
+// ブラウザで遊ぶときの全画面ボタン(未対応の端末と、アプリとして起動したときは出さない)
+const full = $('full'), app = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+full.hidden = app || !document.fullscreenEnabled;
+full.onclick = () => { full.blur(); (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => { full.hidden = true; }); };
+document.addEventListener('fullscreenchange', () => { full.textContent = document.fullscreenElement ? '全画面をやめる' : '全画面'; });
+function size() { const w = $('view').clientWidth, h = $('view').clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (S) camera(1, true); }
 addEventListener('resize', size); size();
 title(); $('loading').remove(); requestAnimationFrame(frame);
 // 自動テスト用
