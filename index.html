@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>もちまる大ぼうけん</title>
-<meta name="claude:search" content="A 3D side-scrolling platform game in Japanese starring Mochimaru, a pug in a teal scarf, crossing a giant house: living room, kitchen and attic. Run, jump, snort-dash through cardboard boxes, stomp robot vacuums and dust bunnies, collect biscuits and tennis balls. Keyboard and touch controls, three stages and a boss.">
+<title>さきち大ぼうけん</title>
+<meta name="claude:search" content="A 3D side-scrolling platform game in Japanese starring Sakichi, a pug in a teal scarf, crossing a giant house: living room, kitchen and attic. Run, jump, snort-dash through cardboard boxes, stomp robot vacuums and dust bunnies, collect biscuits and tennis balls. Keyboard and touch controls, three stages and a boss.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <style>
@@ -48,9 +48,9 @@ h2{font-size:clamp(24px,4vw,32px)}#clear p,#pauseBox p{margin:10px 0 16px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head><body data-mode="load">
 <canvas id="view" aria-label="ゲーム画面"></canvas>
-<div id="loading" role="status">もちまるを起こしています…</div>
-<main id="title"><h1>もちまる大ぼうけん</h1><div><div id="stages"></div>
-<p style="margin-top:12px">パグのもちまるが、巨大なおうちを大冒険。<br><span class="kb">移動: ← →　ジャンプ: スペース<br>ダッシュ: X か Shift</span><span class="tc">画面のボタンで操作します</span><br>ダッシュで段ボール箱をこわせます。</p></div></main>
+<div id="loading" role="status">さきちを起こしています…</div>
+<main id="title"><h1>さきち大ぼうけん</h1><div><div id="stages"></div>
+<p style="margin-top:12px">パグのさきちが、巨大なおうちを大冒険。<br><span class="kb">移動: ← →　ジャンプ: スペース<br>ダッシュ: X か Shift</span><span class="tc">画面のボタンで操作します</span><br>ダッシュで段ボール箱をこわせます。</p></div></main>
 <div id="hud"><div id="hp" role="img"></div><div id="bis"></div><div id="bal" role="img" aria-label="見つけたボール"></div><div id="time"></div><span class="sp"></span><button id="snd" aria-pressed="true">音 オン</button><button id="pause">一時停止</button></div>
 <div id="toast" role="status"></div>
 <section id="pauseBox"><h2>ひとやすみ</h2><p>Esc か P でも再開できます。</p><div class="b"><button id="resume">つづける</button><button id="retry" class="q">最初から</button><button id="quit" class="q">タイトルへ</button></div></section>

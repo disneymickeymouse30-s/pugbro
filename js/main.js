@@ -88,7 +88,7 @@ function play(i) { A.start(); load(i); show('play'); A.music(i); toast(i ? L.nam
 function clear() {
   const d = store.get(), o = d['s' + lv], n = S.balls.filter(Boolean).length;
   d['s' + lv] = { balls: Math.max(n, o?.balls || 0), time: Math.min(S.t, o?.time || 1e9) }; d.open = Math.max(d.open || 0, Math.min(2, lv + 1)); store.set(d);
-  const end = lv === LEVELS.length - 1; $('ct').textContent = end ? 'ぜんぶクリア！ おやすみ、もちまる' : 'すやすや… ステージクリア！';
+  const end = lv === LEVELS.length - 1; $('ct').textContent = end ? 'ぜんぶクリア！ おやすみ、さきち' : 'すやすや… ステージクリア！';
   $('cr').textContent = `ビスケット ${S.biscuits}/${L.biscuits.length}　ボール ${n}/3　タイム ${time(S.t)}　やりなおし ${S.falls}回`;
   $('next').hidden = end; show('clear'); A.music(null);
 }
