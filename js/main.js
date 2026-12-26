@@ -23,7 +23,7 @@ const clearInput = () => Object.keys(inp).forEach(k => { inp[k] = false; });
 function load(i) {
   scene?.traverse(o => { if (o.isMesh) { if (!o.geometry.userData.keep) o.geometry.dispose(); for (const m of [o.material].flat()) { m.map?.dispose(); m.dispose(); } } });
   lv = i; L = LEVELS[i]; S = newState(L); scene = new T.Scene(); scene.environment = env;
-  const th = L.theme, C = { living: [0xf6c58a, .35, 0xfff0d8, 0x9a5a3a, 1.2, 0xfff0cc, 2.9], kitchen: [0xcdebe5, .4, 0xffffff, 0x5fa39a, 1.2, 0xfff6e6, 2.6], attic: [0x2a2147, .22, 0xa7a0ff, 0x40264a, 1.5, 0xbfd0ff, 2.6] }[th];
+  const th = L.theme, C = { living: [0xf6c58a, .35, 0xfff0d8, 0x9a5a3a, 1.2, 0xfff0cc, 2.9], kitchen: [0xcdebe5, .4, 0xffffff, 0x5fa39a, 1.2, 0xfff6e6, 2.6], bath: [0xd3ecf7, .45, 0xffffff, 0x7aa7c7, 1.25, 0xffffff, 2.5], garden: [0x8fd3f2, .4, 0xe9f7ff, 0x6d8a3c, 1.3, 0xfff0c4, 3.1], toy: [0xf7b7c0, .35, 0xfff1f4, 0x8a4b78, 1.25, 0xfff2dd, 2.7], attic: [0x2a2147, .22, 0xa7a0ff, 0x40264a, 1.5, 0xbfd0ff, 2.6] }[th];
   scene.background = new T.Color(C[0]); scene.fog = new T.Fog(C[0], 32, 85); scene.environmentIntensity = C[1];
   scene.add(new T.HemisphereLight(C[2], C[3], C[4]));
   sun = new T.DirectionalLight(C[5], C[6]); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
@@ -35,12 +35,12 @@ function load(i) {
     en: L.enemies.map(e => add(M.makeEnemy(e.type), e.x0, e.y)),
     bis: L.biscuits.map(b => add(M.makeBiscuit(), b[0], b[1])), balls: L.balls.map(b => add(M.makeBall(), b[0], b[1])),
     cps: L.checkpoints.map(c => add(M.makeBowl(), c[0], c[1], -1)), bed: add(M.makeBed(), L.goal, 0),
-    boss: L.boss && add(M.makeBoss(), L.boss.x, 0), pug: add(M.makePug(), S.p.x, S.p.y), puffs: [], steam: [],
+    boss: L.boss && add(M.makeBoss(L.boss.kind), L.boss.x, 0), pug: add(M.makePug(), S.p.x, S.p.y), puffs: [], steam: [],
   };
   L.tacks.forEach(t => add(M.makeTacks(t[2]), t[0], t[1]));
   L.steam.forEach(([x, y, w, h]) => {
     M.mesh(new T.CylinderGeometry(w * .55, w * .62, .3, 32), M.mat(0x39424e, { metalness: .5, roughness: .3 }), x + w / 2, y + .08, 0, scene);
-    for (let k = 0; k < 16; k++) { const m = new T.Mesh(puffGeo, new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, depthWrite: false })); scene.add(m); W.steam.push({ m, x: x + w / 2, y, h, k: k / 16 }); }
+    for (let k = 0; k < 16; k++) { const m = new T.Mesh(puffGeo, new T.MeshStandardMaterial({ color: th === 'garden' ? 0x7fd0ff : 0xffffff, transparent: true, depthWrite: false })); scene.add(m); W.steam.push({ m, x: x + w / 2, y, h, k: k / 16 }); }
   });
   if (th === 'attic') { W.lamp = new T.PointLight(0xffc27a, 38, 15, 1.7); scene.add(W.lamp); }
   acc = 0; camera(1, true); hud();
@@ -59,13 +59,15 @@ const EV = {
   land: e => { puff(e[1], e[2] + .1, 5, 0xffffff, 2, .14); W.pug.userData.sq = .8; },
   dash: e => { A.sfx('dash'); puff(e[1], e[2] + .6, 7, 0xffffff, 2, .16); },
   boing: e => { A.sfx('boing'); W.pug.userData.sq = -.8; const c = W.solids[e[3]]?.userData.cush; if (c) c.userData.q = 1; },
-  stomp: e => { A.sfx('stomp'); puff(e[1], e[2] + .4, 12, { bot: 0xffc93c, dust: 0xb7afc4, moth: 0xffb3d1 }[L.enemies[e[3]].type], 5); W.en[e[3]].userData.die = .35; shake = .12; },
+  stomp: e => { A.sfx('stomp'); puff(e[1], e[2] + .4, 12, { bot: 0xffc93c, dust: 0xb7afc4, moth: 0xffb3d1, duck: 0xffd23f, burr: 0x8a5a2b, mouse: 0x7fb7e8 }[L.enemies[e[3]].type], 5); W.en[e[3]].userData.die = .35; shake = .12; },
   break: e => { A.sfx('break'); puff(e[1], e[2], 16, 0xc79a63, 7, .24); shake = .22; },
   hurt: () => { A.sfx('hurt'); shake = .3; }, faint: () => { A.sfx('faint'); camera(1, true); clearInput(); },
   biscuit: e => { A.sfx('biscuit'); puff(e[1], e[2], 3, 0xffd45e, 2.5, .09); }, heal: () => { A.sfx('ball'); toast('ビスケットパワーで元気回復！'); },
   ball: e => { A.sfx('ball'); puff(e[1], e[2], 14, 0xcdf03a, 5, .15); toast('お気に入りボールを見つけた！'); },
   checkpoint: e => { A.sfx('checkpoint'); puff(e[1], e[2] + 1, 10, 0xffc93c, 3, .13); toast('ごはんで元気まんたん！ ここから再開できるよ'); },
-  wake: () => { A.sfx('wake'); toast('大そうじ機ゴーゴーだ！ 目を回したら踏もう'); }, crash: e => { A.sfx('break'); shake = .5; puff(e[1], 1, 14, 0xffffff, 6); },
+  wake: () => { A.sfx('wake'); toast(`${L.boss.name}だ！ ${L.boss.hint}`); }, crash: e => { A.sfx('break'); shake = .5; puff(e[1], 1, 14, 0xffffff, 6); },
+  hop: () => A.sfx('hop'), rustle: e => { A.sfx('rustle'); puff(e[1], e[2], 4, 0x7cc04b, 2, .12); },
+  slam: e => { A.sfx('slam'); shake = .45; for (const d of [-3.4, -1.7, 0, 1.7, 3.4]) puff(e[1] + d, .2, 4, 0xffffff, 3, .24); },
   bosshit: e => { A.sfx('stomp'); shake = .4; puff(e[1], 1.6, 18, 0xffc93c, 7); }, bossdown: e => { A.sfx('goal'); shake = .7; puff(e[1], 1.2, 40, 0xff9d5c, 9, .35); toast('やったね！ ゲートがひらいたよ'); },
   goal: () => { A.sfx('goal'); overT = 1.6; },
 };
@@ -80,14 +82,14 @@ function hud() {
 }
 function show(m) { mode = m; document.body.dataset.mode = m; clearInput(); }
 function stages() {
-  const d = store.get(), open = d.open || 0;
-  $('stages').innerHTML = LEVELS.map((l, i) => { const q = d['s' + i]; return `<button data-i="${i}" class="${l.theme}" ${i > open ? 'disabled' : ''}><b>${i + 1}. ${l.name}</b><span>${i > open ? '前のステージをクリアすると開きます' : q ? `ボール ${q.balls}/3　ベスト ${time(q.time)}` : 'まだクリアしていません'}</span></button>`; }).join('');
+  const d = store.get(), open = Math.max(d.open || 0, ...LEVELS.map((_, i) => d['s' + i] ? i + 1 : 0));
+  $('stages').innerHTML = LEVELS.map((l, i) => { const q = d['s' + i]; return `<button data-i="${i}" class="${l.theme}" ${i > open ? 'disabled' : ''}><b>${i + 1}. ${l.name}</b><span>${i > open ? 'まだひみつ' : q ? `ボール ${q.balls}/3　${time(q.time)}` : 'まだこれから'}</span></button>`; }).join('');
 }
 function title() { stages(); if (lv !== 0 || !S || S.t > 0) load(0); show('title'); A.music(null); }
-function play(i) { A.start(); load(i); show('play'); A.music(i); toast(i ? L.name : '走って、ジャンプして、ふかふかベッドをめざそう'); }
+function play(i) { A.start(); load(i); show('play'); A.music(i); toast(i ? L.hint || L.name : '走って、ジャンプして、ふかふかベッドをめざそう'); }
 function clear() {
   const d = store.get(), o = d['s' + lv], n = S.balls.filter(Boolean).length;
-  d['s' + lv] = { balls: Math.max(n, o?.balls || 0), time: Math.min(S.t, o?.time || 1e9) }; d.open = Math.max(d.open || 0, Math.min(2, lv + 1)); store.set(d);
+  d['s' + lv] = { balls: Math.max(n, o?.balls || 0), time: Math.min(S.t, o?.time || 1e9) }; d.open = Math.max(d.open || 0, Math.min(LEVELS.length - 1, lv + 1)); store.set(d);
   const end = lv === LEVELS.length - 1; $('ct').textContent = end ? 'ぜんぶクリア！ おやすみ、さきち' : 'すやすや… ステージクリア！';
   $('cr').textContent = `ビスケット ${S.biscuits}/${L.biscuits.length}　ボール ${n}/3　タイム ${time(S.t)}　やりなおし ${S.falls}回`;
   $('next').hidden = end; show('clear'); A.music(null);
@@ -98,7 +100,7 @@ function camera(dt, snap) {
   const p = S.p, asp = cam.aspect, far = asp < .8 ? 25 : asp < 1.3 ? 21 : 17.5;
   if (mode === 'title') { const wide = asp > 1; look.set(p.x + (wide ? -1.3 : 0), wide ? .95 : -.15, 0); pos.set(p.x + (wide ? .1 : 1.2), 1.9, wide ? 5.6 : 8.5); }
   else {
-    const boss = S.boss && S.boss.hp > 0 && S.boss.st !== 'sleep', tx = boss ? T.MathUtils.lerp(p.x, 133.5, .6) : p.x + 2.2 * Math.min(1, asp) + p.vx * .16, ty = S.done ? p.y - .9 : Math.max(-1, p.y) + 1.6;
+    const boss = S.boss && S.boss.hp > 0 && S.boss.st !== 'sleep', tx = boss ? T.MathUtils.lerp(p.x, (L.boss.left + L.boss.right) / 2, .6) : p.x + 2.2 * Math.min(1, asp) + p.vx * .16, ty = S.done ? p.y - .9 : Math.max(-1, p.y) + 1.6;
     const k = snap ? 1 : 1 - Math.exp(-dt * 5); look.x += (tx - look.x) * k; look.y += (ty - look.y) * (snap ? 1 : 1 - Math.exp(-dt * 3.5)); look.z = 0;
     pos.set(look.x - .6, look.y + 2.4, S.done ? far * .62 : far + (boss ? 3 : 0));
   }
@@ -113,6 +115,8 @@ function draw(dt, now) {
   if (p.dash > 0 && Math.random() < .5) puff(p.x - p.face * .6, p.y + .5, 1, 0xffffff, .6, .16);
   L.solids.forEach((s, i) => {
     const o = W.solids[i]; if (s.move) { const [x, y] = solidPos(s, S.t); o.position.set(x, y, 0); }
+    if (s.falls) { const a = S.t - S.fall[i], k = a > .7 && a < 3 ? a - .7 : 0; o.position.y = s.y - k * k * 9; o.rotation.z = a < .7 ? Math.sin(t * 45) * .03 : k * .5; o.visible = k < 1.3; }
+    if (s.belt && mode === 'play') o.userData.belt.offset.x -= s.belt * dt / 1.2;
     if (s.breakable) o.visible = !S.broken[i]; if (s.gate && !solidOn(S, s, i)) o.position.y = Math.max(-8, o.position.y - dt * 9);
     const c = o.userData.cush; if (c?.userData.q) { const q = c.userData.q = Math.max(0, c.userData.q - dt * 2.2); c.scale.y = 1 - Math.sin(q * 14) * q * .4; }
   });
@@ -121,12 +125,13 @@ function draw(dt, now) {
     if (e.dead) { u.die = Math.max(0, (u.die ?? 0) - dt); o.visible = u.die > 0; o.scale.set(1.3, Math.max(.05, u.die), 1.3); return; }
     o.position.set(e.x, e.y, 0); const yaw = e.dir > 0 ? -.55 : -(Math.PI - .55); o.rotation.y += (yaw - o.rotation.y) * Math.min(1, dt * 8);
     if (u.spin) u.spin.rotation.y += dt * 14; if (u.wings) u.wings.forEach((w, k) => { w.rotation.x = (k ? -1 : 1) * Math.sin(t * 26) * .7; });
+    if (u.roll) u.roll.rotation.z -= e.dir * dt * 4.5; if (u.key) u.key.rotation.x += dt * 9; if (d.type === 'duck') { u.g.rotation.z = Math.sin(t * 6 + i) * .1; u.g.position.y = Math.abs(Math.sin(t * 6 + i)) * .06; }
     if (d.type === 'dust') { const q = Math.min(1, (e.y - d.y) * 3); u.g.scale.set(1.15 - q * .2, .8 + q * .25, 1.15 - q * .2); }
   });
   W.bis.forEach((o, i) => { o.visible = !S.taken[i]; o.rotation.y = t * 2 + i * .4; }); W.balls.forEach((o, i) => { o.visible = !S.balls[i]; o.rotation.y = t * 1.5; o.position.y = L.balls[i][1] + Math.sin(t * 2.5) * .1; });
   W.cps.forEach((o, i) => { const on = i <= S.cp, u = o.userData; u.cloth.position.y += ((on ? 1.9 : .7) - u.cloth.position.y) * Math.min(1, dt * 6); u.cloth.material.color.set(on ? 0xffc93c : 0x9aa7a8); });
   if (W.boss) {
-    const b = S.boss, o = W.boss, u = o.userData; o.position.x = b.x; if (b.hp <= 0) { u.die = (u.die ?? 1) - dt * 1.4; o.visible = u.die > 0; o.scale.setScalar(Math.max(.01, u.die)); }
+    const b = S.boss, o = W.boss, u = o.userData; o.position.set(b.x, b.y, 0); if (u.key) u.key.rotation.z += dt * (b.st === 'dizzy' || b.st === 'sleep' ? 0 : 8); if (b.hp <= 0) { u.die = (u.die ?? 1) - dt * 1.4; o.visible = u.die > 0; o.scale.setScalar(Math.max(.01, u.die)); }
     const yaw = b.dir > 0 ? -.35 : -(Math.PI - .35); o.rotation.y += (yaw - o.rotation.y) * Math.min(1, dt * 6);
     u.stars.visible = b.st === 'dizzy'; u.stars.rotation.y = t * 4; u.g.position.y = b.st === 'tell' ? Math.abs(Math.sin(t * 30)) * .08 : 0; u.g.rotation.z = b.st === 'dizzy' ? Math.sin(t * 7) * .05 : b.st === 'tell' ? .07 : 0;
     u.wheels.forEach(w => { w.rotation.y -= dt * (b.st === 'charge' ? 22 : b.st === 'tell' ? 30 : 0); }); u.eyes.forEach(e => { e.rotation.x = b.st === 'dizzy' ? t * 7 : 0; e.scale.y = b.st === 'sleep' ? .15 : 1; });
