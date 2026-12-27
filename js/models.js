@@ -103,6 +103,18 @@ export function makeEnemy(type) {
     const y = mat(0xffd23f, { roughness: .3 }), o = mat(0xff7f2a, { roughness: .35 });
     blob(g, y, 0, .42, 0, .6, .42, .48); const tl = mesh(new T.ConeGeometry(.2, .45, 16), y, -.58, .62, 0, g); tl.rotation.z = .9; blob(g, y, .26, .95, 0, .34);
     const bk = blob(g, o, .62, .9, 0, .18, .07, .16); bk.rotation.z = .1; for (const z of [1, -1]) { blob(g, mat(0x1b1622, { roughness: .1 }), .5, 1.05, .17 * z, .06, .075, .05); blob(g, y, -.08, .5, .44 * z, .32, .2, .1); }
+  } else if (type === 'sock') {
+    const a = mat(0xf2879b, { roughness: 1 }), b = mat(0xfff3df, { roughness: 1 }), k = mat(0x1b1622, { roughness: .2 });
+    mesh(cyl(.34, .32, .8, 28), a, -.05, .8, 0, g); for (const y of [.62, .92]) mesh(cyl(.35, .35, .13, 28), b, -.05, y, 0, g); mesh(cyl(.4, .4, .2, 28), b, -.05, 1.24, 0, g); blob(g, a, .16, .3, 0, .52, .3, .34); blob(g, b, .5, .28, 0, .22, .24, .28); blob(g, b, -.22, .26, 0, .24, .24, .28);
+    for (const z of [.14, -.14]) { blob(g, mat(0xffffff, { roughness: .2 }), .26, .82, z, .1, .13, .12); blob(g, k, .34, .81, z, .05, .07, .06); }
+  } else if (type === 'snowball') {
+    const roll = r.userData.roll = new T.Group(); roll.position.y = .62; g.add(roll); const w = mat(0xf6fbff, { roughness: .9 }); blob(roll, w, 0, 0, 0, .6);
+    for (let i = 0; i < 16; i++) { const y = 1 - 2 * (i + .5) / 16, q = Math.sqrt(1 - y * y); blob(roll, i % 5 ? w : mat(0x8a5a3c), Math.cos(i * 2.4) * q * .54, y * .54, Math.sin(i * 2.4) * q * .54, i % 5 ? .18 : .09); }
+    for (const z of [.2, -.2]) { blob(g, mat(0x1b1622, { roughness: .1 }), .6, .74, z, .07, .1, .08); const b = mesh(rbox(.06, .05, .24, .02), 0x3b5f8f, .62, .92, z, g); b.rotation.x = z > 0 ? .5 : -.5; }
+  } else if (type === 'crow') {
+    const k = mat(0x3a3550, { roughness: .5 }), o = mat(0xffb03a, { roughness: .4 }); blob(g, k, 0, .4, 0, .5, .32, .32); blob(g, k, .42, .62, 0, .27); const bk = mesh(new T.ConeGeometry(.12, .42, 14), o, .8, .58, 0, g); bk.rotation.z = -Math.PI / 2; const tl = mesh(rbox(.5, .07, .4, .03), k, -.62, .42, 0, g); tl.rotation.z = -.2;
+    for (const z of [.14, -.14]) { blob(g, mat(0xffffff, { roughness: .2 }), .56, .72, z, .09); blob(g, mat(0x14141c), .63, .72, z, .045); }
+    r.userData.wings = [1, -1].map(s => { const w = new T.Group(); w.position.set(-.02, .52, .2 * s); g.add(w); blob(w, k, -.05, 0, .45 * s, .3, .05, .5); blob(w, mat(0x5a5278), -.18, 0, .62 * s, .24, .04, .4); return w; });
   } else if (type === 'burr') {
     const roll = r.userData.roll = new T.Group(); roll.position.y = .5; g.add(roll); blob(roll, mat(0x7a5a24, { roughness: 1 }), 0, 0, 0, .36);
     const a = mat(0x9fae3a, { roughness: .9 }), b = mat(0xc79a3f, { roughness: .9 }), spike = new T.ConeGeometry(.05, .36, 5), up = new T.Vector3(0, 1, 0);
@@ -132,7 +144,21 @@ function makeRobot() {
   u.stars = new T.Group(); u.stars.position.y = 3.2; r.add(u.stars); for (let i = 0; i < 5; i++) { const q = i * Math.PI * .4; mesh(new T.OctahedronGeometry(.2), glow(0xffd84a, 1), Math.cos(q) * 1.1, 0, Math.sin(q) * 1.1, u.stars); }
   return r;
 }
+function makeCrowBoss() {
+  const r = new T.Group(), g = new T.Group(); r.add(g); const u = r.userData; u.g = g; u.wheels = [];
+  const k = mat(0x342e4d, { roughness: .45 }), k2 = mat(0x574d7c, { roughness: .5 }), o = mat(0xffa62e, { roughness: .3 }), red = mat(0xd9413b, { roughness: .6 }), gold = mat(0xf2c14e, { metalness: .6, roughness: .25 });
+  blob(g, k, 0, .85, 0, 1.15, .78, .85); blob(g, k2, .35, .72, 0, .85, .58, .74); blob(g, k, .95, 1.35, 0, .62, .58, .6);
+  const b = mesh(new T.ConeGeometry(.3, .95, 20), o, 1.85, 1.25, 0, g); b.rotation.z = -Math.PI / 2 - .12; for (const z of [-.35, 0, .35]) { const t = mesh(rbox(1.1, .12, .4, .05), z ? k : k2, -1.35, .95, z, g); t.rotation.y = z * .7; t.rotation.z = -.18; }
+  mesh(cyl(.4, .5, .36), red, .85, 1.98, 0, g); mesh(cyl(.52, .52, .1), gold, .85, 1.82, 0, g); mesh(cyl(.56, .56, .06), k, 1.0, 1.78, 0, g); blob(g, gold, 1.28, 2, 0, .06, .13, .13);
+  const sc = mesh(new T.TorusGeometry(.52, .14, 12, 32), red, .62, .98, 0, g); sc.rotation.y = Math.PI / 2 - .3;
+  u.eyes = [.3, -.3].map(z => { const e = new T.Group(); e.position.set(1.36, 1.48, z); g.add(e); blob(e, mat(0xffffff, { roughness: .15 }), 0, 0, 0, .18, .23, .21); blob(e, mat(0x14141c, { roughness: .1 }), .13, 0, 0, .08, .1, .1); const q = mesh(rbox(.1, .08, .42, .03), k, .12, .21, 0, e); q.rotation.x = z > 0 ? .45 : -.45; return e; });
+  u.wings = [1, -1].map(s => { const w = new T.Group(); w.position.set(-.1, 1.15, .6 * s); g.add(w); blob(w, k, 0, 0, .75 * s, .75, .12, .95); for (let i = 0; i < 4; i++) blob(w, i % 2 ? k : k2, -.55 + i * .3, -.02, (1.5 + (i % 3) * .1) * s, .2, .07, .6); return w; });
+  for (const z of [.35, -.35]) { mesh(cyl(.06, .06, .4, 8), o, .1, .15, z, g); mesh(rbox(.42, .08, .3, .03), o, .2, .04, z, g); }
+  u.stars = new T.Group(); u.stars.position.y = 2.7; r.add(u.stars); for (let i = 0; i < 5; i++) { const q = i * Math.PI * .4; mesh(new T.OctahedronGeometry(.2), glow(0xffd84a, 1), Math.cos(q) * 1.1, 0, Math.sin(q) * 1.1, u.stars); }
+  return r;
+}
 export function makeBoss(kind) {
+  if (kind === 'crow') return makeCrowBoss();
   if (kind === 'robot') return makeRobot();
   const r = new T.Group(), g = new T.Group(); r.add(g); const u = r.userData; u.g = g;
   const red = mat(0xc4364a, { roughness: .22, metalness: .15 }), dk = mat(0x2a2f3a, { roughness: .4 }), ch = mat(0xdfe5ea, { roughness: .15, metalness: .6 });
@@ -173,14 +199,22 @@ const inks = [0xd9483b, 0x1f7a8c, 0xf2a93b, 0x5b4b9a, 0x3f8f5f];
 export function makeSolid(s, theme, i) {
   const g = new T.Group(), { w, h, kind } = s, cx = w / 2;
   if (kind === 'floor') {
-    const [a, b, side] = { living: ['#c98a52', '#6b3d1c', 0xa8653a], kitchen: ['#f3ede2', '#b9ab98', 0x2f7f86], attic: ['#7d5b52', '#38252c', 0x4d3440], bath: ['#f7fbff', '#a9cbe0', 0x5fa8d3], garden: ['#78b84a', '#4a8a2c', 0x9a6238], toy: ['#ffe9c7', '#e7a96c', 0x6f63c9] }[theme];
+    const [a, b, side] = { living: ['#c98a52', '#6b3d1c', 0xa8653a], kitchen: ['#f3ede2', '#b9ab98', 0x2f7f86], attic: ['#7d5b52', '#38252c', 0x4d3440], bath: ['#f7fbff', '#a9cbe0', 0x5fa8d3], closet: ['#d9a878', '#8a5636', 0x9a6a8f], snow: ['#fbfdff', '#c9dcf2', 0x7f93b5], roof: ['#5a6fa0', '#34426e', 0x8a4f3c], garden: ['#78b84a', '#4a8a2c', 0x9a6238], toy: ['#ffe9c7', '#e7a96c', 0x6f63c9] }[theme];
     const top = mat(0xffffff, { map: tex(theme === 'garden' ? grass(a, b) : wood(a, b), 512, 512, w / 8, .6), roughness: s.slip ? .08 : theme === 'kitchen' || theme === 'bath' ? .3 : .6 });
-    const door = theme === 'bath' ? 0x7fc0e6 : 0x3b9299;
+    const door = theme === 'bath' ? 0x7fc0e6 : theme === 'closet' ? 0xe6a5bd : 0x3b9299;
     mesh(rbox(w, .4, D, .1), top, cx, -.2, 0, g);
     if (s.slip) { mesh(rbox(w - .1, .05, D - .1, .02), mat(0x8fd8ff, { transparent: true, opacity: .55, roughness: .02 }), cx, .015, 0, g).castShadow = false; const f = mat(0xffffff, { roughness: .2 }); for (let k = 0; k < w * 2; k++) { const q = .1 + (k * 7 % 5) * .035; blob(g, f, (k * .5 + .25), .03, (k % 2 ? 1 : -1) * (1.55 + (k * 3 % 4) * .12), q); } }
     if (theme === 'garden') { mesh(rbox(w - .3, h - .3, D - .4, .1), side, cx, -h / 2 - .2, 0, g); for (let k = 0; k < w / 1.5; k++) { const x = .6 + k * 1.5; for (let j = 0; j < 3; j++) { const t = mesh(new T.ConeGeometry(.05, .4 + j * .08, 5), 0x4f9a33, x + j * .1, .15, 1.75 + (k % 2) * .15, g); t.rotation.z = (1 - j) * .25; } if (k % 3 === 1) { mesh(cyl(.02, .02, .5, 6), 0x3f8f3f, x + .6, .22, -1.7, g); for (let j = 0; j < 5; j++) blob(g, mat([0xffffff, 0xff8fb0, 0xffd84a][k % 3]), x + .6 + Math.cos(j * 1.257) * .13, .5 + Math.sin(j * 1.257) * .13, -1.7, .08, .08, .04); blob(g, mat(0xffc93c), x + .6, .5, -1.66, .07); } mesh(rbox(.9, .3, .06, .02), 0x7d4c28, x, -1.2 - (k % 3) * 1.4, D / 2 - .2, g); } }
+    else if (theme === 'snow') {                           // 石垣に積もった雪
+      mesh(rbox(w - .3, h - .3, D - .5, .1), side, cx, -h / 2 - .2, 0, g); const sn = mat(0xffffff, { roughness: .95 }); for (let x = .5; x < w - .3; x += .95) blob(g, sn, x, -.32, D / 2 - .12, .62, .26 + (x * 7 % 3) * .09, .22);
+      for (let k = 0; k * 1.7 < w - 1.5; k++) for (let y = 0; y < 3; y++) mesh(rbox(1.5, 1.05, .3, .14), (k + y) % 3 ? 0x93a7c8 : 0xa9bbd8, 1 + k * 1.7 + (y % 2) * .35, -1.35 - y * 1.25, D / 2 - .32, g);
+    } else if (theme === 'roof') {                         // かわら屋根としっくいの壁
+      const n = Math.round(w / .72), t1 = mat(0x42558a, { roughness: .35 }), t2 = mat(0x4d63a0, { roughness: .35 }), c = cyl(.36, .36, .5, 18).rotateX(Math.PI / 2);
+      for (let k = 0; k < n; k++) mesh(c, k % 2 ? t1 : t2, (k + .5) * w / n, -.3, D / 2 - .1, g); mesh(rbox(w - 1, h - .6, D - 1.2, .05), 0xffe9cf, cx, -h / 2 - .4, 0, g);
+      for (let x = 1.6; x < w - 1.4; x += 3.4) { mesh(rbox(1.7, 1.9, .1, .04), 0x7a4630, x, -2.4, D / 2 - .58, g); mesh(rbox(1.5, 1.7, .1, .02), glow(0xffd27a, .7), x, -2.4, D / 2 - .54, g); for (const q of [-.38, 0, .38]) mesh(rbox(.06, 1.7, .1, .01), 0x7a4630, x + q, -2.4, D / 2 - .5, g); }
+    }
     else if (theme === 'toy') { for (let k = 0, q = 2.2; k * q < w - .3; k++) for (let y = 0; y * 2 < h - .6; y++) mesh(rbox(Math.min(q, w - k * q) - .1, 1.9, D - .5, .12), inks[(k + y * 2) % 5], k * q + Math.min(q, w - k * q) / 2, -1.4 - y * 2, 0, g); }
-    else if (theme === 'kitchen' || theme === 'bath') { mesh(new T.BoxGeometry(w - .3, h - .4, D - .5), side, cx, -h / 2 - .2, 0, g); const n = Math.max(1, Math.round(w / 3.2)); for (let k = 0; k < n; k++) { const q = (w - .5) / n, x = .25 + q * (k + .5); mesh(rbox(q - .2, 1.5, .12), door, x, -1.4, D / 2 - .23, g); mesh(rbox(.7, .1, .14, .04), mat(0xf0c96a, { metalness: .6, roughness: .3 }), x, -1.1, D / 2 - .08, g); mesh(rbox(q - .2, h - 3, .12), door, x, -h / 2 - 1.1, D / 2 - .23, g); } }
+    else if (theme === 'kitchen' || theme === 'bath' || theme === 'closet') { mesh(new T.BoxGeometry(w - .3, h - .4, D - .5), side, cx, -h / 2 - .2, 0, g); const n = Math.max(1, Math.round(w / 3.2)); for (let k = 0; k < n; k++) { const q = (w - .5) / n, x = .25 + q * (k + .5); mesh(rbox(q - .2, 1.5, .12), door, x, -1.4, D / 2 - .23, g); mesh(rbox(.7, .1, .14, .04), mat(0xf0c96a, { metalness: .6, roughness: .3 }), x, -1.1, D / 2 - .08, g); mesh(rbox(q - .2, h - 3, .12), door, x, -h / 2 - 1.1, D / 2 - .23, g); } }
     else { mesh(rbox(w - .3, .7, D - .4, .08), side, cx, -.72, 0, g); for (let x = .6; x < w; x += Math.max(3, (w - 1.2) / Math.max(1, Math.round(w / 8)))) for (const z of [1.5, -1.5]) mesh(cyl(.28, .2, h - 1, 14), side, x, -h / 2 - .5, z, g); }
   } else if (kind === 'book') {
     const n = Math.max(1, Math.round(h / .62)), q = h / n;
@@ -199,6 +233,15 @@ export function makeSolid(s, theme, i) {
   } else if (kind === 'leaf') {
     const m = mat(0x6fbf3f, { roughness: .5 }); blob(g, m, cx, -.12, 0, w * .56, .13, 1.35); mesh(rbox(w * 1.05, .05, .09, .02), 0xc9e88a, cx, .01, 0, g); for (let k = 0; k < 4; k++) for (const z of [1, -1]) { const v = mesh(rbox(.75, .04, .06, .02), 0xc9e88a, w * (.2 + k * .19), .005, z * .35, g); v.rotation.y = -z * .8; }
     const st = mesh(cyl(.06, .08, 1.1, 8), 0x4f9a33, -.25, -.3, 0, g); st.rotation.z = -.9;
+  } else if (kind === 'hanger') {
+    // 足場は水平のまま、つり棒だけを支点(R=7上)に向けて傾ける
+    const c = mat([0xe8604c, 0x3aa6d8, 0xffc93c][i % 3], { roughness: 1 }), a = g.userData.arm = new T.Group(); a.position.set(cx, 1.1, 0); g.add(a); const m = mat(0x8a5a3c);
+    mesh(rbox(w, h, 2.4, .15), c, cx, -h / 2, 0, g); mesh(rbox(w - .5, .9, .22, .1), c, cx, -.7, 0, g); mesh(cyl(.035, .035, 5.6, 8), mat(0xdfe5ea, { metalness: .7, roughness: .2 }), 0, 2.95, -.9, a);
+    for (const s of [1, -1]) { const q = mesh(cyl(.07, .07, 1.8, 10), m, cx + .75 * s, .62, -.9, g); q.rotation.z = 1.05 * s; } const hk = mesh(new T.TorusGeometry(.22, .05, 8, 20, 4.4), mat(0xdfe5ea, { metalness: .7, roughness: .2 }), 0, 5.9, -.9, a); hk.rotation.z = -.6;
+  } else if (kind === 'lantern') {
+    const l = g.userData.lamp = new T.MeshStandardMaterial({ color: 0xff7a3c, emissive: 0xff6a20, emissiveIntensity: 1, transparent: true, roughness: .7 }), d = mat(0x3a2530);
+    for (const x of [w * .27, w * .73]) { blob(g, l, x, -.85, 0, .66, .6, .66).castShadow = false; for (const y of [-.36, -1.36]) mesh(cyl(.32, .32, .12, 24), d, x, y, 0, g); for (const y of [-.62, -.85, -1.08]) mesh(new T.TorusGeometry(y === -.85 ? .665 : .61, .018, 6, 36), 0xffd9a8, x, y, 0, g).rotation.x = Math.PI / 2; }
+    g.userData.top = mesh(rbox(w, .22, 2.2, .1), 0xffc93c, cx, -.11, 0, g); mesh(rbox(w, .08, .1, .03), d, cx, -.26, 0, g);
   } else if (kind === 'belt') {
     const map = g.userData.belt = tex((c, W, H) => { c.fillStyle = '#39424e'; c.fillRect(0, 0, W, H); c.strokeStyle = '#ffc93c'; c.lineWidth = 26; c.beginPath(); const q = s.belt > 0 ? 1 : -1; c.moveTo(W / 2 - 40 * q, 30); c.lineTo(W / 2 + 40 * q, H / 2); c.lineTo(W / 2 - 40 * q, H - 30); c.stroke(); }, 256, 256, w / 1.2, 1);
     mesh(rbox(w, h, 2.8, .28), 0x39424e, cx, -h / 2, 0, g); const p = mesh(new T.PlaneGeometry(w - .3, 2.2), mat(0xffffff, { map, roughness: .6 }), cx, .012, 0, g); p.rotation.x = -Math.PI / 2;
@@ -221,20 +264,22 @@ export function makeSolid(s, theme, i) {
 
 /* ---------- 背景の部屋 ---------- */
 export function makeRoom(theme, len) {
-  const g = new T.Group(), Z = -8.5, P = { living: [0xf4b56a, 0xe9a052], kitchen: [0xbfe3dc, 0xffffff], attic: [0x3b2f5c, 0x2a2147], bath: [0xe4f4fb, 0x9fd0ea], garden: [0x8fd3f2, 0xffffff], toy: [0xf7b7c0, 0xfbd0d4] }[theme];
+  const g = new T.Group(), Z = -8.5, P = { living: [0xf4b56a, 0xe9a052], kitchen: [0xbfe3dc, 0xffffff], attic: [0x3b2f5c, 0x2a2147], closet: [0xd9c6ee, 0xcdb6e6], snow: [0xc4dcf2, 0xffffff], roof: [0xf08a5c, 0xffffff], bath: [0xe4f4fb, 0x9fd0ea], garden: [0x8fd3f2, 0xffffff], toy: [0xf7b7c0, 0xfbd0d4] }[theme];
   const hex = n => '#' + n.toString(16).padStart(6, '0');
   const wall = tex((c, w, h) => {
     c.fillStyle = hex(P[0]); c.fillRect(0, 0, w, h);
     if (theme === 'living') { c.fillStyle = hex(P[1]); c.fillRect(0, 0, w / 2, h); c.fillStyle = '#ffd596'; for (const x of [64, 192]) { c.beginPath(); c.arc(x, 128, 9, 0, 7); c.fill(); } }
     if (theme === 'kitchen') { c.strokeStyle = '#f7fffc'; c.lineWidth = 5; for (let y = 0; y < 2; y++) for (let x = -1; x < 3; x++) c.strokeRect(x * 128 + y * 64, y * 128, 128, 128); }
     if (theme === 'bath') for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { c.fillStyle = (x + y) % 4 === 0 ? hex(P[1]) : '#eef9ff'; c.fillRect(x * 64 + 3, y * 64 + 3, 58, 58); }
+    if (theme === 'closet') { c.fillStyle = hex(P[1]); for (let i = 0; i < 4; i++) c.fillRect(i * 64, 0, 30, h); }
     if (theme === 'toy') { c.fillStyle = hex(P[1]); for (const [x, y] of [[64, 64], [192, 192]]) { c.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, q = k % 2 ? 13 : 30; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); } }
     if (theme === 'attic') { c.fillStyle = hex(P[1]); for (let i = 0; i < 4; i++) c.fillRect(0, i * 64, w, 4); }
   }, 256, 256, (len + 100) / 4, 10);
   const wm = mesh(new T.PlaneGeometry(len + 100, 40), mat(0xffffff, { map: wall, roughness: 1 }), len / 2, 10, Z, g); wm.castShadow = false;
-  mesh(new T.PlaneGeometry(len + 100, 40), mat({ living: 0x8c4a35, kitchen: 0xd97a5b, attic: 0x251b34, bath: 0x4f8fb8, garden: 0x6da343, toy: 0x8ed0c8 }[theme]), len / 2, -7.2, 8, g).rotation.x = -Math.PI / 2;
-  mesh(rbox(len + 100, 1.2, .4), { living: 0xfff0d8, kitchen: 0x2f7f86, attic: 0x55406a, bath: 0xffffff, garden: 0x5a8f38, toy: 0xffffff }[theme], len / 2, -6.6, Z + .2, g);
-  const frame = { living: 0xfff3df, kitchen: 0xffffff, attic: 0x6b4a55, bath: 0xffffff, garden: 0xffffff, toy: 0xffffff }[theme];
+  mesh(new T.PlaneGeometry(len + 100, 40), mat({ living: 0x8c4a35, kitchen: 0xd97a5b, attic: 0x251b34, bath: 0x4f8fb8, garden: 0x6da343, closet: 0xb98a6a, snow: 0xe6f0fb, roof: 0x7a4a72, toy: 0x8ed0c8 }[theme]), len / 2, -7.2, 8, g).rotation.x = -Math.PI / 2;
+  mesh(rbox(len + 100, 1.2, .4), { living: 0xfff0d8, kitchen: 0x2f7f86, attic: 0x55406a, bath: 0xffffff, garden: 0x5a8f38, closet: 0xfff3ff, snow: 0xffffff, roof: 0x8a5580, toy: 0xffffff }[theme], len / 2, -6.6, Z + .2, g);
+  const frame = { living: 0xfff3df, kitchen: 0xffffff, attic: 0x6b4a55, bath: 0xffffff, garden: 0xffffff, closet: 0xffffff, snow: 0xffffff, roof: 0x5a3560, toy: 0xffffff }[theme];
+  if (theme === 'roof') { const sky = mesh(new T.PlaneGeometry(len + 100, 34), new T.MeshBasicMaterial({ fog: false, map: tex((c, w, h) => { const q = c.createLinearGradient(0, 0, 0, h); [[0, '#5b4a9c'], [.35, '#d4628f'], [.62, '#ff9a5a'], [1, '#ffd98a']].forEach(a => q.addColorStop(...a)); c.fillStyle = q; c.fillRect(0, 0, w, h); }, 8, 512) }), len / 2, 9, Z + .05, g); sky.receiveShadow = false; }
   for (let i = 0, x = 7; x < len + 10; x += 13, i++) {
     const s = new T.Group(); s.position.set(x, 0, Z); g.add(s);
     if (theme === 'living') {
@@ -269,6 +314,27 @@ export function makeRoom(theme, len) {
       if (i % 2 === 0) for (const [q, h] of [[-3.4, 5], [-.6, 6.6], [2.4, 4.6]]) { // ひまわり
         mesh(cyl(.12, .16, h + 6, 10), 0x4f9a33, q, h / 2 - 3, 2, s); for (let k = 0; k < 14; k++) { const a = k * Math.PI / 7, p = blob(s, mat(0xffc21f), q + Math.cos(a) * 1.05, h + Math.sin(a) * 1.05, 2.1, .48, .2, .08); p.rotation.z = a; } blob(s, mat(0x6b3d1c, { roughness: 1 }), q, h, 2.2, .75, .75, .25); for (const z of [1, -1]) { const l = blob(s, mat(0x5bab3a), q + z * .7, h - 3, 2, .8, .28, .08); l.rotation.z = z * .5; }
       } else { mesh(cyl(.6, .8, 14), 0x8a5a3c, 0, 0, -.2, s); for (const [a, b, z] of [[0, 9, 3.4], [-2.6, 7.4, 2.4], [2.6, 7.6, 2.5], [.6, 11.2, 2.3]]) blob(s, mat(0x57a33c, { roughness: 1 }), a, b, .3, z, z * .85, 1.4); for (let k = 0; k < 7; k++) blob(s, mat(0xe8483f, { roughness: .3 }), -3.4 + k * 1.15, 7 + (k * 5 % 4) * 1.1, 2, .3); }
+    } else if (theme === 'closet') {
+      const ch = mat(0xf0c96a, { metalness: .6, roughness: .25 }); mesh(cyl(.13, .13, 13.2), ch, 0, 11.6, 1, s).rotation.z = Math.PI / 2;
+      [[-4.6, 0xe8604c, 0], [-1.6, 0x3aa6d8, 1], [1.4, 0xffc93c, 0], [4.4, 0x5fb08a, 1]].forEach(([q, c0, dress], k) => { // つるした服
+        const c = mat([c0, 0xf2879b, 0x8f7ae0][(i + k) % 3 ? 0 : 1 + i % 2], { roughness: 1 }), G = new T.Group(); G.position.set(q, 11.6, 1); G.rotation.y = .25; s.add(G);
+        mesh(new T.TorusGeometry(.2, .05, 8, 20, 4.6), ch, 0, .05, 0, G); const bar = mesh(cyl(.07, .07, 2), 0x8a5a3c, 0, -.55, 0, G); bar.rotation.z = Math.PI / 2;
+        if (dress) { mesh(cyl(.75, .7, 1.7), c, 0, -1.4, 0, G).scale.z = .45; const sk = mesh(cyl(.7, 1.5, 2.8), c, 0, -3.6, 0, G); sk.scale.z = .45; mesh(cyl(.74, .74, .25), 0xfff3df, 0, -2.25, 0, G).scale.z = .47; }
+        else { mesh(rbox(1.9, 3, .6, .25), c, 0, -2.1, 0, G); for (const z of [1, -1]) { const a = mesh(rbox(.62, 2.2, .5, .22), c, 1.15 * z, -1.75, 0, G); a.rotation.z = .3 * z; } for (let y = 0; y < 4; y++) blob(G, mat(0xfff3df), 0, -1.2 - y * .6, .32, .08); }
+      });
+      if (i % 2) { for (const [q, y, w, h, c] of [[-2.6, -5.4, 4, 2.6, 0xf2879b], [-2.4, -3, 3.2, 2.2, 0x8f7ae0], [2.6, -5.2, 3.6, 3, 0x5fc2b5]]) { mesh(cyl(w / 2, w / 2, h, 40), c, q, y, 1.8, s); mesh(cyl(w / 2 + .12, w / 2 + .12, .5, 40), 0xfff3df, q, y + h / 2, 1.8, s); } }
+      else { mesh(rbox(3.4, 8, .4, .15), 0xf0c96a, 0, -1.8, .8, s); mesh(rbox(2.9, 7.5, .42, .1), mat(0xd9f3ff, { metalness: .7, roughness: .1 }), 0, -1.8, .82, s); }
+    } else if (theme === 'snow') {
+      const w = mat(0xffffff, { roughness: .95 }); for (let k = 0; k < 8; k++) { mesh(rbox(1.35, 6, .25, .1), 0xa9793f, -5.6 + k * 1.63, -3.6, .9, s); blob(s, w, -5.6 + k * 1.63, -.55, .9, .72, .2, .25); }
+      for (const [q, y, z] of i % 2 ? [[-3, 0, 1.15], [3.2, -1, .85]] : [[3.4, .4, 1.2]]) { mesh(cyl(.4, .5, 6), 0x7a4e35, q, y - 3, .1, s); for (let k = 0; k < 4; k++) { const R = (3 - k * .6) * z, Y = y + k * 2.1 * z + 1.5; mesh(new T.ConeGeometry(R, 3 * z, 20), 0x2f7d6b, q, Y, .1, s).scale.z = .5; mesh(new T.ConeGeometry(R * .72, 1.9 * z, 20), w, q, Y + .62 * z, .25, s).scale.z = .52; } }
+      if (i % 2 === 0) { for (const [y, R] of [[-4.6, 2.2], [-1.6, 1.6], [.8, 1.1]]) blob(s, w, -2.2, y, 2, R, R, R * .8); for (const q of [-.4, .4]) blob(s, mat(0x1b1622), -2.2 + q, 1.1, 2.86, .13); const n = mesh(new T.ConeGeometry(.15, .9, 12), 0xff8a3a, -2.2, .8, 3.2, s); n.rotation.x = Math.PI / 2; const c = mesh(new T.TorusGeometry(1, .26, 12, 32), 0xe8483f, -2.2, -.1, 2, s); c.rotation.x = Math.PI / 2; mesh(cyl(.75, .9, 1), 0x3b5f8f, -2.2, 2.1, 2, s); }
+    } else if (theme === 'roof') {
+      if (i % 3 === 0) { const sun = mesh(new T.CircleGeometry(2.6, 56), new T.MeshBasicMaterial({ color: 0xfff0b0, fog: false }), 1, 6.4, .12, s); sun.receiveShadow = false; }
+      for (const [q, y, k] of [[-3.5, 11, 1], [3.6, 8.6, .75]]) for (const [a, b, z] of [[-1.7, 0, .7], [0, .25, 1.1], [1.8, 0, .8]]) blob(s, new T.MeshBasicMaterial({ color: 0xffc4a8 }), q + a * k, y + b * k, .3, z * k * 1.5, z * k * .5, .15);
+      [[-4.2, 5.6, 4.4], [.4, 7.4, 4], [4.6, 4.8, 4]].forEach(([q, h, w], k) => { // 夕日に染まる町なみ
+        mesh(rbox(w, h, 1.4, .05), [0x9c5a80, 0x84507f, 0xb06a80][(k + i) % 3], q, -7 + h / 2, .9, s); const R = mesh(new T.ConeGeometry(w * .78, 1.8, 4), 0x4d3a70, q, -6.2 + h, .9, s); R.rotation.y = Math.PI / 4; R.scale.z = .5;
+        for (let a = 0; a < 2; a++) for (let b = 0; b < Math.floor(h / 2); b++) mesh(rbox(.8, .9, .1, .03), (a + b + i + k) % 3 ? glow(0xffd27a, .9) : mat(0x5a3a68), q - .9 + a * 1.8, -8 + h - b * 1.9, 1.62, s);
+      });
     } else if (theme === 'toy') {
       if (i % 3 === 0) { // ロケットと惑星
         blob(s, mat(0xffffff, { roughness: .3 }), -1, 7, 1.4, 1.3, 3, 1.3); mesh(new T.ConeGeometry(.95, 1.7, 32), 0xe8483f, -1, 9.7, 1.4, s); blob(s, mat(0x5bb8e8, { roughness: .1 }), -1, 7.8, 2.5, .5, .5, .25); for (const q of [-1.2, 1.2]) { const f = mesh(rbox(1, 1.7, .25, .1), 0xe8483f, -1 + q, 4.8, 1.4, s); f.rotation.z = -q * .35; }

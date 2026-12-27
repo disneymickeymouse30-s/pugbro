@@ -20,15 +20,15 @@ export function sfx(n) {
     break() { noise(t, .28, 1, 420); noise(t + .05, .2, .6, 1400); }, hurt() { tone(720, t, .12, { to: 980, v: .2 }); tone(760, t + .13, .2, { to: 380, v: .2 }); },
     faint() { tone(420, t, .55, { to: 110, v: .22 }); }, biscuit() { tone(690 + Math.random() * 60, t, .07, { v: .13 }); noise(t, .05, .35, 2600); },
     ball() { [392, 494, 587, 880].forEach((f, i) => tone(f, t + i * .07, .22, { v: .16 })); }, checkpoint() { [330, 440, 554].forEach((f, i) => tone(f, t + i * .1, .25, { v: .18 })); },
-    slam() { noise(t, .3, 1, 160); tone(95, t, .25, { to: 38, v: .3 }); }, hop() { tone(180, t, .3, { type: 'square', to: 420, v: .07 }); }, rustle() { noise(t, .22, .4, 1900); },
+    caw() { for (const k of [0, .2]) { tone(620, t + k, .16, { type: 'sawtooth', to: 400, v: .1 }); noise(t + k, .14, .3, 1300); } }, slam() { noise(t, .3, 1, 160); tone(95, t, .25, { to: 38, v: .3 }); }, hop() { tone(180, t, .3, { type: 'square', to: 420, v: .07 }); }, rustle() { noise(t, .22, .4, 1900); },
     wake() { tone(60, t, 1, { type: 'sawtooth', to: 210, v: .2 }); noise(t, .9, .5, 300); }, goal() { [349, 440, 523, 440, 698].forEach((f, i) => tone(f, t + i * .15, .4, { v: .17 })); },
   })[n]?.();
 }
 export function music(i) {
   clearInterval(timer); tune = null; if (i === null || !ac) return;
-  let s = 91 + i * 57; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, sc = [[0, 2, 4, 7, 9], [0, 2, 5, 7, 9], [0, 3, 5, 7, 10]][[0, 1, 2, 1, 0, 2][i]];
+  let s = 91 + i * 57; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, sc = [[0, 2, 4, 7, 9], [0, 2, 5, 7, 9], [0, 3, 5, 7, 10]][[0, 1, 2, 1, 0, 2, 1, 2, 0][i]];
   let n = 5; const A1 = Array.from({ length: 32 }, (_, k) => { n = Math.max(1, Math.min(10, n + Math.floor(rnd() * 5) - 2)); return k % 2 && rnd() < .55 ? null : n; });
-  tune = { root: [196, 220, 174.6, 246.9, 207.7, 233][i], step: [.19, .165, .23, .2, .18, .15][i], sc, mel: A1, bass: [0, 3, 1, 3] }; beat = 0; next = ac.currentTime + .1;
+  tune = { root: [196, 220, 174.6, 246.9, 207.7, 233, 185, 261.6, 196][i], step: [.19, .165, .23, .2, .18, .15, .19, .24, .16][i], sc, mel: A1, bass: [0, 3, 1, 3] }; beat = 0; next = ac.currentTime + .1;
   const f = k => tune.root * 2 ** (Math.floor(k / 5) + tune.sc[k % 5] / 12);
   timer = setInterval(() => {
     if (next < ac.currentTime) next = ac.currentTime;

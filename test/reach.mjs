@@ -4,12 +4,12 @@ import { newState, step } from '../js/sim.js';
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
 let bad = 0;
-for (const L of LEVELS) {
+for (const L of LEVELS.filter((_, i) => !process.argv[2] || process.argv[2].split(",").includes(String(i + 1)))) {
   const cells = new Map(); const balls = [false, false, false]; let goal = null, far = 0;
   const key = S => `${Math.round(S.p.x)},${Math.round(S.p.y)},${S.boss ? S.boss.hp + (S.boss.st) : ''}`;
   const s0 = newState(L); cells.set(key(s0), { S: s0, n: 0 });
   const t0 = Date.now();
-  while (Date.now() - t0 < 60000 && !(goal && balls.every(Boolean))) {
+  while (Date.now() - t0 < 40000 && !(goal && balls.every(Boolean))) {
     let best = null;                                       // あまり訪れていない場所を優先
     const list = [...cells.values()];
     for (let i = 0; i < 6; i++) { const c = rnd() < .5 ? list[list.length - 1 - Math.floor(rnd() * Math.min(30, list.length))] : pick(list); if (!best || c.n < best.n) best = c; }

@@ -4,8 +4,9 @@ export const DT = 1 / 120;
 const FOE = {
   bot: { v: 2.2, hw: .75, h: .6 }, dust: { v: 1.5, hw: .5, h: .95 }, moth: { v: 2.4, hw: .5, h: .95 },
   duck: { v: 1.8, hw: .6, h: 1 }, burr: { v: 2.6, hw: .5, h: .95, spiky: true }, mouse: { v: 4.2, hw: .65, h: .7 },
+  sock: { v: 1.6, hw: .45, h: 1.2 }, snowball: { v: 3.6, hw: .6, h: 1.2 }, crow: { v: 3.2, hw: .6, h: .8 },
 };
-const BOSS = { vacuum: { hw: 1.7, h: 1.7 }, robot: { hw: 1.2, h: 2.2 } }, HOP = .85;
+const BOSS = { vacuum: { hw: 1.7, h: 1.7 }, robot: { hw: 1.2, h: 2.2 }, crow: { hw: 1.3, h: 1.6 } }, HOP = .85, SWOOP = 1.35;
 const LEAF_HOLD = .7, LEAF_BACK = 3;
 const G = 34, RUN = 8, JUMP = 15, DASH = 17, HW = 0.45, PH = 1.1;
 const toward = (v, t, d) => v < t ? Math.min(t, v + d) : Math.max(t, v - d);
@@ -22,9 +23,11 @@ export function newState(L) {
 export function solidPos(s, t) {
   if (!s.move) return [s.x, s.y];
   const k = Math.sin(t * 2 * Math.PI / s.move.T + s.move.ph);
+  if (s.move.swing) { const a = s.move.swing * k, R = s.move.R; return [s.x + R * Math.sin(a), s.y + R * (1 - Math.cos(a))]; }
   return [s.x + s.move.ax * k, s.y + s.move.ay * k];
 }
-export const solidOn = (S, s, i) => !S.broken[i] && !(s.falls && S.t - S.fall[i] > LEAF_HOLD && S.t - S.fall[i] < LEAF_BACK) && !(s.gate && S.boss && S.boss.hp <= 0);
+export const lit = (s, t) => (t + s.blink.ph) % s.blink.T < s.blink.on;
+export const solidOn = (S, s, i) => !S.broken[i] && !(s.blink && !lit(s, S.t)) && !(s.falls && S.t - S.fall[i] > LEAF_HOLD && S.t - S.fall[i] < LEAF_BACK) && !(s.gate && S.boss && S.boss.hp <= 0);
 
 function respawn(L, S) {
   const c = S.cp >= 0 ? L.checkpoints[S.cp] : [L.start, 0];
@@ -61,6 +64,7 @@ export function step(L, S, inp, ev = []) {
 
   // 横方向
   p.x += p.vx * DT;
+  if (L.wind && p.dash <= 0) for (const [x, y, w, h, v] of L.wind) if (p.x > x && p.x < x + w && p.y >= y - .1 && p.y < y + h) p.x += v * (p.ground >= 0 ? .5 : 1) * DT;
   L.solids.forEach((s, i) => {
     if (s.oneway || !solidOn(S, s, i)) return;
     if (p.x + HW > s.x && p.x - HW < s.x + s.w && p.y + PH > s.y - s.h && p.y < s.y - 0.02) {
@@ -92,6 +96,8 @@ export function step(L, S, inp, ev = []) {
     if (e.x > d.x1) { e.x = d.x1; e.dir = -1; } if (e.x < d.x0) { e.x = d.x0; e.dir = 1; }
     if (d.type === 'dust') e.y = d.y + Math.abs(Math.sin(S.t * 3 + i)) * 1.1;
     if (d.type === 'moth') e.y = d.y + Math.sin(S.t * 2.4 + i) * 0.7;
+    if (d.type === 'sock') e.y = d.y + Math.abs(Math.sin(S.t * 2.6 + i)) * 2;
+    if (d.type === 'crow') e.y = d.y + Math.sin(S.t * 2 + i) * 1.3;
     const { hw, h, spiky } = FOE[d.type];
     if (Math.abs(p.x - e.x) < hw + HW - .1 && p.y < e.y + h && p.y + PH > e.y + .1) {
       if (p.dash > 0) { e.dead = true; ev.push(['stomp', e.x, e.y, i]); }
@@ -99,15 +105,20 @@ export function step(L, S, inp, ev = []) {
       else hurt(L, S, ev, Math.sign(p.x - e.x) || 1);
     }
   });
-  // ボス: vacuum は突進して壁に激突、robot は3回跳ねるとぜんまい切れ。その間(dizzy)だけ踏める
+  // ボス: vacuum は突進して壁に激突、robot は3回跳ねるとぜんまい切れ、crow は2回急降下すると地面で休む。その間(dizzy)だけ踏める
   const b = S.boss;
   if (b && b.hp > 0) {
     const B = L.boss, { hw, h } = BOSS[B.kind]; b.tm -= DT;
     if (b.st === 'sleep') { if (p.x > B.wake) { b.st = 'tell'; b.tm = 1.3; ev.push(['wake']); } }
-    else if (b.st === 'tell') { 
+    else if (b.st === 'tell') {
+      if (B.kind === 'crow') b.y = Math.min(5, b.y + 7 * DT);
       if (b.tm <= 0) {
         b.st = 'charge';
         if (B.kind === 'robot') { b.tm = HOP; b.dir = Math.sign(p.x - b.x) || 1; b.vx = Math.max(-7, Math.min(7, (p.x - b.x) / HOP)); ev.push(['hop']); }
+        if (B.kind === 'crow') {                         // プレイヤーの位置を中心に弧をえがく
+          b.tm = SWOOP; b.dir = Math.sign(p.x - b.x) || 1; b.y0 = b.y; b.x0 = b.x;
+          b.x1 = Math.max(B.left + hw, Math.min(B.right - hw, 2 * p.x - b.x)); if (Math.abs(b.x1 - b.x) < 5) b.x1 = Math.max(B.left + hw, Math.min(B.right - hw, b.x + b.dir * 9)); ev.push(['caw']);
+        }
       }
     } else if (b.st === 'charge' && B.kind === 'robot') {
       const k = Math.min(1, 1 - b.tm / HOP); b.y = 4 * 3.4 * k * (1 - k);
@@ -118,16 +129,21 @@ export function step(L, S, inp, ev = []) {
         if (b.n >= 3) { b.n = 0; b.st = 'dizzy'; b.tm = 3; } else { b.st = 'tell'; b.tm = .3 + b.hp * .12; }
       }
     }
+    else if (b.st === 'charge' && B.kind === 'crow') {
+      const k = Math.min(1, 1 - b.tm / SWOOP); b.x = b.x0 + (b.x1 - b.x0) * k; b.y = b.y0 + (.15 - b.y0) * 4 * k * (1 - k);
+      if (b.tm <= 0) { if (++b.n >= 2) { b.n = 0; b.st = 'dizzy'; b.tm = 3.4; } else { b.st = 'tell'; b.tm = .4 + b.hp * .15; } }
+    }
     else if (b.st === 'charge') {
       b.x += b.dir * (8.5 + (3 - b.hp) * 2) * DT;
       if (b.x < B.left + 1.7 || b.x > B.right - 1.7) {
         b.x = Math.max(B.left + 1.7, Math.min(B.right - 1.7, b.x)); b.dir *= -1; b.st = 'dizzy'; b.tm = 2.8; ev.push(['crash', b.x, 1]);
       }
     } else if (b.tm <= 0) { b.st = 'tell'; b.tm = 0.9; }
+    else if (b.y > 0 && (b.y = Math.max(0, b.y - 9 * DT)) === 0) ev.push(['slump', b.x, 0]);
     if (Math.abs(p.x - b.x) < hw + HW - .15 && p.y < b.y + h && p.y + PH > b.y + .1) {
       if (p.vy < 0 && oy > b.y + h * .6) {
         bounce();
-        if (b.st === 'dizzy') { b.hp--; b.st = 'tell'; b.tm = 1.2; ev.push([b.hp ? 'bosshit' : 'bossdown', b.x, h]); }
+        if (b.st === 'dizzy') { b.hp--; b.st = 'tell'; b.tm = 1.2; if (B.kind === 'crow') p.inv = Math.max(p.inv, .9); ev.push([b.hp ? 'bosshit' : 'bossdown', b.x, h]); }
         else ev.push(['boing', p.x, b.y + h, -1]);
       } else if (b.st === 'charge' || b.st === 'tell') hurt(L, S, ev, Math.sign(p.x - b.x) || 1);
     }

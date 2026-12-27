@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>さきち大ぼうけん</title>
-<meta name="claude:search" content="A 3D side-scrolling platform game in Japanese starring Sakichi, a pug in a teal scarf, crossing a giant house: living room, kitchen, attic, bathroom, garden and toy room. Run, jump, snort-dash through cardboard boxes, stomp robot vacuums and dust bunnies, collect biscuits and tennis balls. Keyboard and touch controls, six stages and two bosses.">
+<meta name="claude:search" content="A 3D side-scrolling platform game in Japanese starring Sakichi, a pug in a teal scarf, crossing a giant house: living room, kitchen, attic, bathroom, garden, toy room, closet, snowy yard and sunset rooftop. Run, jump, snort-dash through cardboard boxes, stomp robot vacuums and dust bunnies, collect biscuits and tennis balls. Keyboard and touch controls, nine stages and three bosses.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4b56a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,8 +27,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #title h1{font-size:clamp(34px,5.2vw,64px);color:#fff;text-shadow:0 4px 0 var(--teal),0 0 22px #6b2d0a88}
 #title p{margin:0;padding:10px 14px;border-radius:14px;background:#fff8ea;max-width:30em}
 #stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#stages button{text-align:left;display:grid;color:#fff;background:#a83c28}#stages .kitchen{background:#0f666c}#stages .attic{background:#43347a}#stages .bath{background:#1f6796}#stages .garden{background:#3f6f22}#stages .toy{background:#a02c66}
-#stages button{padding:10px 12px;align-content:center}#stages button b{font-size:clamp(14px,1.35vw,17px);word-break:auto-phrase}#stages span{font-weight:500;font-size:14px}#stages button:disabled{cursor:not-allowed;background:#5d5560}
+#stages button{text-align:left;display:grid;color:#fff;background:#a83c28}#stages .kitchen{background:#0f666c}#stages .attic{background:#43347a}#stages .bath{background:#1f6796}#stages .garden{background:#3f6f22}#stages .toy{background:#a02c66}#stages .closet{background:#7a3f86}#stages .snow{background:#3b5f8f}#stages .roof{background:#a8431f}
+#stages button:last-child:nth-child(odd){grid-column:1/-1}#stages button{padding:10px 12px;align-content:center}#stages button b{font-size:clamp(14px,1.35vw,17px);word-break:auto-phrase}#stages span{font-weight:500;font-size:14px}#stages button:disabled{cursor:not-allowed;background:#5d5560}
 #hud{left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none;font-weight:800}
 [data-mode=play] #hud{display:flex}
 #hud>*{background:var(--teal);color:#fff;border-radius:14px;padding:6px 12px;min-height:44px;display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
